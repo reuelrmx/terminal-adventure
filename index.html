@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <!--
-  Terminal Adventure - Phase 1: page structure and look.
-  Plain HTML only. No JavaScript yet - that arrives in Phase 2 (game.js).
-  The three regions the game engine will fill in later:
+  Terminal Adventure - page structure and look (Phase 1),
+  run by the game engine (Phase 2: story.js + game.js).
+  The three regions the game engine fills in:
     1. #output   - the scene text scrolls up here
     2. #options  - the numbered choice buttons appear here
     3. #command  - the ">" prompt where the player types
@@ -46,8 +46,8 @@
 
     <!--
       Option button area: numbered choices (1, 2, 3...) render here.
-      Phase 2 builds the buttons from the story data; for now this is
-      a static preview of what they will look like.
+      The buttons below are placeholders for the no-JavaScript look;
+      game.js replaces them with the real choices when the game starts.
     -->
     <nav id="options" class="options" aria-label="Choice options">
       <button type="button" class="option">1. Search the office</button>
@@ -57,7 +57,7 @@
 
     <!--
       Input box: a classic ">" prompt at the bottom of the screen.
-      The form submits when the player presses Enter; Phase 2 reads
+      The form submits when the player presses Enter; game.js reads
       the value and matches it against the current scene.
     -->
     <form id="command" class="prompt" action="#" method="get">
@@ -81,5 +81,13 @@
     </form>
 
   </main>
+
+  <!--
+    Game scripts. Order matters: story.js defines the STORY object,
+    then game.js reads it and runs the game. Plain script tags (no
+    modules) so the game also works from a double-clicked file.
+  -->
+  <script src="story.js"></script>
+  <script src="game.js"></script>
 </body>
 </html>
