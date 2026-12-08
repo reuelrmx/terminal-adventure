@@ -1,0 +1,231 @@
+/* ============================================================
+   Terminal Adventure - Phase 1: terminal theme and layout.
+   Plain CSS only. Colours and font follow PLAN.md:
+     background #0a0f0a, text #39ff14 with a soft glow,
+     system monospace, blinking cursor, phone-friendly.
+   ============================================================ */
+
+/* ---------- 1. Design tokens ---------- */
+:root {
+  /* Near-black background and neon-green text from the plan */
+  --bg: #0a0f0a;            /* page background */
+  --bg-panel: #0d140d;      /* slightly lighter panel inside the terminal */
+  --fg: #39ff14;            /* neon green text */
+  --fg-dim: #1f9c0c;        /* dimmer green for hints and secondary text */
+  --border: #1c3a1c;        /* subtle green border for the frame */
+  --glow: 0 0 6px rgba(57, 255, 20, 0.55); /* soft text glow */
+
+  /* System monospace stack - no web fonts, works offline */
+  --font: ui-monospace, SFMono-Regular, Menlo, Consolas,
+          "Liberation Mono", "Courier New", monospace;
+}
+
+/* ---------- 2. Base reset and page shell ---------- */
+* {
+  box-sizing: border-box; /* padding never widens elements */
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  /* Full-viewport near-black background */
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+  /* Faint green glow on all text, as in the plan */
+  text-shadow: var(--glow);
+  /* Centre the terminal frame on tall screens */
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 12px; /* keeps the frame off the screen edge on phones */
+}
+
+/* ---------- 3. Terminal frame ---------- */
+.terminal {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 720px;      /* comfortable reading width */
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 16px;
+  /* Flex children (header/output/options/prompt) share the height */
+}
+
+/* ---------- 4. Header / title banner ---------- */
+.terminal__header {
+  border-bottom: 1px dashed var(--border);
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+}
+
+.terminal__title {
+  margin: 0;
+  font-size: 1.25rem;
+  letter-spacing: 0.15em; /* wide tracking, like a banner */
+}
+
+.terminal__subtitle {
+  margin: 4px 0 0;
+  color: var(--fg-dim);
+  font-size: 0.85rem;
+  text-shadow: none; /* dim text stays readable without glow */
+}
+
+/* ---------- 5. Output area (scene text scrolls here) ---------- */
+.output {
+  /* Scrollable log: new lines push older ones up */
+  overflow-y: auto;
+  flex: 1 1 auto;          /* takes the free space between header and input */
+  min-height: 180px;       /* never collapses to zero */
+  max-height: 55vh;        /* phone: leave room for buttons + input */
+  padding: 4px 2px;
+}
+
+.output__line {
+  margin: 0 0 10px;
+  /* Break long words/URLs so the page never scrolls sideways */
+  overflow-wrap: anywhere;
+}
+
+/* Secondary/hint lines are dimmer */
+.output__line--dim {
+  color: var(--fg-dim);
+  text-shadow: none;
+  font-size: 0.9rem;
+}
+
+/* ---------- 6. Option button area ---------- */
+.options {
+  display: flex;
+  flex-direction: column;  /* stack buttons vertically */
+  gap: 8px;                /* space between buttons */
+  margin-top: 12px;
+}
+
+.option {
+  /* Terminal-style ghost buttons */
+  appearance: none;
+  background: transparent;
+  color: var(--fg);
+  font: inherit;            /* same monospace font as the page */
+  text-shadow: var(--glow);
+  text-align: left;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 12px 14px;       /* large tap targets on phones (plan requirement) */
+  cursor: pointer;
+}
+
+.option:hover,
+.option:focus-visible {
+  /* Highlight on hover/focus: green wash + brighter border */
+  background: rgba(57, 255, 20, 0.12);
+  border-color: var(--fg);
+  outline: none;
+}
+
+.option:active {
+  /* Brief flash when pressed */
+  background: rgba(57, 255, 20, 0.25);
+}
+
+/* ---------- 7. Input box: ">" prompt ---------- */
+.prompt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border); /* separates log from input */
+}
+
+.prompt__symbol {
+  /* The visible ">" prompt character */
+  color: var(--fg);
+  font-weight: bold;
+}
+
+.prompt__input {
+  /* Bare input: no box, just text on the terminal background */
+  flex: 1;
+  background: transparent;
+  border: none;
+  color: var(--fg);
+  font: inherit;
+  text-shadow: var(--glow);
+  padding: 10px 4px;
+  /* Large touch target on phones */
+  min-height: 44px;
+}
+
+.prompt__input::placeholder {
+  color: var(--fg-dim);
+  text-shadow: none;
+  opacity: 1; /* keep placeholder colour consistent across browsers */
+}
+
+.prompt__input:focus {
+  outline: none;
+  /* Underline doubles as a focus indicator */
+  border-bottom: 1px solid var(--fg);
+}
+
+/* Blinking caret: a green block drawn just after the text.
+   :focus-within makes it appear only while the prompt is active. */
+.prompt__input {
+  caret-color: var(--fg); /* native caret is already green */
+}
+
+@keyframes cursor-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.prompt__symbol {
+  animation: cursor-blink 1s step-end infinite; /* classic terminal blink */
+}
+
+/* ---------- 8. Phone layout ---------- */
+@media (max-width: 480px) {
+  body {
+    padding: 6px;          /* tighter edge margin on small screens */
+    font-size: 15px;
+  }
+
+  .terminal {
+    padding: 12px;
+    border-radius: 0;      /* full-bleed frame on phones */
+  }
+
+  .terminal__title {
+    font-size: 1.05rem;
+    letter-spacing: 0.08em;
+  }
+
+  .option {
+    /* Extra-large tap targets for thumbs */
+    padding: 14px 16px;
+    font-size: 1rem;
+  }
+
+  .prompt__input {
+    font-size: 16px;       /* stops iOS Safari zooming on focus */
+  }
+}
+
+/* ---------- 9. Reduced motion ---------- */
+/* Plan requires respecting reduced-motion settings: stop the blink. */
+@media (prefers-reduced-motion: reduce) {
+  .prompt__symbol {
+    animation: none;       /* caret stays solid, no blinking */
+  }
+}
