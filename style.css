@@ -1,8 +1,12 @@
 /* ============================================================
-   Terminal Adventure - Phase 1: terminal theme and layout.
-   Plain CSS only. Colours and font follow PLAN.md:
+   Terminal Adventure - terminal theme and layout.
+   Phase 1 set the look (colours and font from PLAN.md).
+   Phase 4 adds: the typewriter cursor, the skip hint,
+   and a phone layout that fills the screen without sideways
+   scrolling, with the prompt always in reach.
+
      background #0a0f0a, text #39ff14 with a soft glow,
-     system monospace, blinking cursor, phone-friendly.
+     system monospace, blinking cursor.
    ============================================================ */
 
 /* ---------- 1. Design tokens ---------- */
@@ -18,6 +22,9 @@
   /* System monospace stack - no web fonts, works offline */
   --font: ui-monospace, SFMono-Regular, Menlo, Consolas,
           "Liberation Mono", "Courier New", monospace;
+
+  /* Gap between the terminal frame and the edge of the screen */
+  --page-gap: 12px;
 }
 
 /* ---------- 2. Base reset and page shell ---------- */
@@ -40,11 +47,18 @@ body {
   line-height: 1.5;
   /* Faint green glow on all text, as in the plan */
   text-shadow: var(--glow);
-  /* Centre the terminal frame on tall screens */
+  /* Centre the terminal frame on wide screens */
   display: flex;
   justify-content: center;
+  align-items: stretch;   /* frame fills the height once a height is set */
+  /* 100dvh follows mobile browser toolbars; 100vh is the fallback */
   min-height: 100vh;
-  padding: 12px; /* keeps the frame off the screen edge on phones */
+  min-height: 100dvh;
+  padding: var(--page-gap);
+  /* Phone: never allow sideways scrolling */
+  overflow-x: hidden;
+  /* Remove the blue flash on tap and double-tap zoom on controls */
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* ---------- 3. Terminal frame ---------- */
@@ -57,7 +71,12 @@ body {
   border: 1px solid var(--border);
   border-radius: 6px;
   padding: 16px;
-  /* Flex children (header/output/options/prompt) share the height */
+
+  /* Fill the screen so the prompt sits at the bottom and only the
+     transcript scrolls. dvh keeps that true when mobile toolbars move. */
+  height: calc(100vh - (var(--page-gap) * 2));
+  height: calc(100dvh - (var(--page-gap) * 2));
+  max-height: 900px;     /* stays a window, not a wall, on tall monitors */
 }
 
 /* ---------- 4. Header / title banner ---------- */
@@ -65,6 +84,7 @@ body {
   border-bottom: 1px dashed var(--border);
   padding-bottom: 12px;
   margin-bottom: 12px;
+  flex: 0 0 auto;        /* the header never squashes */
 }
 
 .terminal__title {
@@ -84,9 +104,10 @@ body {
 .output {
   /* Scrollable log: new lines push older ones up */
   overflow-y: auto;
+  overscroll-behavior: contain; /* scrolling here never drags the page */
+  -webkit-overflow-scrolling: touch;
   flex: 1 1 auto;          /* takes the free space between header and input */
-  min-height: 180px;       /* never collapses to zero */
-  max-height: 55vh;        /* phone: leave room for buttons + input */
+  min-height: 0;           /* lets the log shrink so the prompt stays visible */
   padding: 4px 2px;
 }
 
@@ -109,6 +130,15 @@ body {
   flex-direction: column;  /* stack buttons vertically */
   gap: 8px;                /* space between buttons */
   margin-top: 12px;
+  flex: 0 0 auto;          /* choices keep their size */
+  max-height: 38vh;        /* a long list scrolls instead of hiding the prompt */
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Nothing to choose while the scene text is still typing */
+.options:empty {
+  display: none;
 }
 
 .option {
@@ -122,7 +152,10 @@ body {
   border: 1px solid var(--border);
   border-radius: 4px;
   padding: 12px 14px;       /* large tap targets on phones (plan requirement) */
+  min-height: 44px;         /* Apple's minimum comfortable touch size */
+  width: 100%;
   cursor: pointer;
+  touch-action: manipulation; /* no double-tap zoom delay */
 }
 
 .option:hover,
@@ -146,6 +179,7 @@ body {
   margin-top: 12px;
   padding-top: 12px;
   border-top: 1px dashed var(--border); /* separates log from input */
+  flex: 0 0 auto;       /* the prompt is always visible */
 }
 
 .prompt__symbol {
@@ -157,6 +191,7 @@ body {
 .prompt__input {
   /* Bare input: no box, just text on the terminal background */
   flex: 1;
+  width: 100%;
   background: transparent;
   border: none;
   color: var(--fg);
@@ -165,6 +200,7 @@ body {
   padding: 10px 4px;
   /* Large touch target on phones */
   min-height: 44px;
+  border-radius: 0;
 }
 
 .prompt__input::placeholder {
@@ -194,38 +230,118 @@ body {
   animation: cursor-blink 1s step-end infinite; /* classic terminal blink */
 }
 
-/* ---------- 8. Phone layout ---------- */
+/* ---------- 8. Typewriter effect (Phase 4) ---------- */
+/* The block cursor that follows the text as it is typed out. */
+.type-cursor {
+  display: inline-block;
+  width: 0.55em;
+  height: 1em;
+  margin-left: 2px;
+  vertical-align: -0.15em;
+  background: var(--fg);
+  box-shadow: var(--glow);
+  animation: cursor-blink 1s step-end infinite;
+}
+
+/* "Click or press Enter to skip." - shown only while text is typing. */
+.skip-hint {
+  font-size: 0.8rem;
+  margin-top: -4px;
+  opacity: 0.8;
+}
+
+/* ---------- 9. Phone layout ---------- */
 @media (max-width: 480px) {
+  :root {
+    --page-gap: 0px;       /* full-bleed terminal, like a real console */
+  }
+
   body {
-    padding: 6px;          /* tighter edge margin on small screens */
     font-size: 15px;
+    padding: 0;
+    /* Leave room for the notch and the home bar */
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+    padding-bottom: env(safe-area-inset-bottom);
   }
 
   .terminal {
-    padding: 12px;
-    border-radius: 0;      /* full-bleed frame on phones */
+    /* Fill the small screen; no rounded corners wasted */
+    height: calc(100vh - env(safe-area-inset-bottom));
+    height: calc(100dvh - env(safe-area-inset-bottom));
+    max-height: none;
+    border: none;
+    border-radius: 0;
+    padding: 12px 14px;
+  }
+
+  .terminal__header {
+    padding-bottom: 8px;
+    margin-bottom: 8px;
   }
 
   .terminal__title {
-    font-size: 1.05rem;
+    font-size: 1rem;
     letter-spacing: 0.08em;
+  }
+
+  .terminal__subtitle {
+    font-size: 0.78rem;    /* keeps the header to two short lines */
+  }
+
+  .output {
+    padding-top: 2px;
   }
 
   .option {
     /* Extra-large tap targets for thumbs */
     padding: 14px 16px;
+    min-height: 48px;
     font-size: 1rem;
+  }
+
+  .options {
+    max-height: 42vh;
   }
 
   .prompt__input {
     font-size: 16px;       /* stops iOS Safari zooming on focus */
+    min-height: 48px;
   }
 }
 
-/* ---------- 9. Reduced motion ---------- */
-/* Plan requires respecting reduced-motion settings: stop the blink. */
+/* Short screens (a phone held sideways): give up the fixed height so
+   the page can scroll rather than clipping the frame. */
+@media (max-height: 520px) {
+  .terminal {
+    height: auto;
+    min-height: 0;
+  }
+
+  .output {
+    max-height: 55vh;
+    flex: 0 1 auto;
+  }
+
+  .options {
+    max-height: none;
+  }
+
+  .terminal__subtitle {
+    display: none;         /* the banner is not worth the height here */
+  }
+}
+
+/* ---------- 10. Reduced motion ---------- */
+/* Plan requires respecting reduced-motion settings: stop the blinking
+   and never run the typewriter (game.js checks the same setting). */
 @media (prefers-reduced-motion: reduce) {
-  .prompt__symbol {
-    animation: none;       /* caret stays solid, no blinking */
+  .prompt__symbol,
+  .type-cursor {
+    animation: none;       /* solid cursor, no blinking */
+  }
+
+  .skip-hint {
+    display: none;         /* nothing to skip when typing is instant */
   }
 }
