@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<!--
+  Terminal Adventure - Phase 1: page structure and look.
+  Plain HTML only. No JavaScript yet - that arrives in Phase 2 (game.js).
+  The three regions the game engine will fill in later:
+    1. #output   - the scene text scrolls up here
+    2. #options  - the numbered choice buttons appear here
+    3. #command  - the ">" prompt where the player types
+-->
+<html lang="en">
+<head>
+  <!-- Basic page metadata -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A browser text adventure where your choices decide the ending.">
+
+  <title>Terminal Adventure</title>
+
+  <!-- Terminal theme stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!--
+    The whole page is framed as one terminal window.
+    max-width keeps the line length readable on wide screens;
+    the media query in style.css handles phones.
+  -->
+  <main class="terminal">
+
+    <!-- Game title, shown like a terminal banner -->
+    <header class="terminal__header">
+      <h1 class="terminal__title">TERMINAL ADVENTURE</h1>
+      <p class="terminal__subtitle">a text adventure &mdash; your choices decide the ending</p>
+    </header>
+
+    <!--
+      Output area: scene text and system messages scroll here.
+      The game engine (Phase 2) appends paragraphs into this div.
+      aria-live lets screen readers announce new text as it appears.
+    -->
+    <section id="output" class="output" aria-live="polite" aria-label="Game output">
+      <!-- Placeholder text so the page looks alive before the engine loads -->
+      <p class="output__line">SYSTEM READY. AWAITING INPUT...</p>
+      <p class="output__line output__line--dim">Type a number, a choice, or a command below.</p>
+    </section>
+
+    <!--
+      Option button area: numbered choices (1, 2, 3...) render here.
+      Phase 2 builds the buttons from the story data; for now this is
+      a static preview of what they will look like.
+    -->
+    <nav id="options" class="options" aria-label="Choice options">
+      <button type="button" class="option">1. Search the office</button>
+      <button type="button" class="option">2. Go downstairs</button>
+      <button type="button" class="option">3. Look around</button>
+    </nav>
+
+    <!--
+      Input box: a classic ">" prompt at the bottom of the screen.
+      The form submits when the player presses Enter; Phase 2 reads
+      the value and matches it against the current scene.
+    -->
+    <form id="command" class="prompt" action="#" method="get">
+      <!-- Visible prompt character -->
+      <label class="prompt__symbol" for="command-input">&gt;</label>
+
+      <!--
+        Text input for typed commands (numbers, keywords, help...).
+        autocomplete off stops the browser from suggesting old commands;
+        the blinking caret is drawn in CSS.
+      -->
+      <input id="command-input"
+             class="prompt__input"
+             type="text"
+             name="command"
+             placeholder="type here..."
+             autocomplete="off"
+             autocapitalize="off"
+             spellcheck="false"
+             aria-label="Enter a choice or command">
+    </form>
+
+  </main>
+</body>
+</html>
