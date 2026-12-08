@@ -1,80 +1,96 @@
 /*
- * Terminal Adventure - Phase 2: test story.
- *
- * A tiny 3-scene story whose only job is to exercise the engine rules:
- *
- *   give     - an item is added to the inventory
- *              (on a choice when you pick it, or on a scene when you arrive)
- *   requires - a choice is shown only while the player has that item
- *   hideIf   - a choice disappears once the player has that item
- *
- * Scene shape:
- *   text     - the paragraph shown when the scene opens
- *   choices  - list of options (omit for an ending scene)
- *   give     - optional item granted just by arriving (optional)
- *   ending   - ending name; an ending scene has this and no choices (optional)
- *
- * Choice shape:
- *   label    - the text on the button and the full phrase typing accepts
- *   keys     - extra words typing accepts, in any letter case
- *   next     - the scene key to go to
- *   give     - optional item granted when the choice is picked
- *   requires - optional item needed before the choice appears
- *   hideIf   - optional item that hides the choice once collected
- *
- * Phase 3 replaces this file with the full "The Last Server" story.
+ * The Last Server
+ * The engine starts (and restarts) at the first scene: wake.
  */
-
 const STORY = {
-  // Scene 1: the cell. Picking up the key shows how "give" and "hideIf"
-  // work together: the choice gives the key, then hides itself.
-  cell: {
-    text: "A cold prison cell. Moonlight leaks through a high window. The heavy door is your only way out.",
+  wake: {
+    text: "You wake on the cold floor of an abandoned data centre. One terminal still casts a square of green light on the door.",
     choices: [
-      {
-        label: "Take the rusty key",
-        keys: ["key", "take", "rusty"],
-        give: "key",        // picking this adds "key" to the inventory
-        hideIf: "key",      // ...and then hides this choice forever
-        next: "cell"        // staying put redraws the scene without it
-      },
-      {
-        label: "Unlock the door",
-        keys: ["door", "unlock", "open"],
-        requires: "key",    // shown only once the player holds the key
-        next: "hall"
-      },
-      {
-        label: "Look out the window",
-        keys: ["window", "look", "out"],
-        next: "cell"        // a dead end, useful for testing typed keywords
-      }
+      { label: "Read the terminal", keys: ["read", "terminal"], next: "terminal" },
+      { label: "Open the door", keys: ["open", "door"], next: "corridor" }
     ]
   },
 
-  // Scene 2: the hall. Arriving here shows the scene-level "give":
-  // the player picks up a torch just by walking in.
-  hall: {
-    text: "A torchlit hall. Stairs climb toward the night air. The cell door stands open behind you.",
-    give: "torch",          // granted automatically when this scene opens
+  terminal: {
+    text: "The core AI has routed the entire power reserve to itself. Below the falling gauge, someone scratched four digits into the glass: 4097.",
+    give: "code", // Reading the terminal is enough to learn the code.
     choices: [
-      {
-        label: "Go back to the cell",
-        keys: ["back", "cell", "return"],
-        next: "cell"
-      },
-      {
-        label: "Climb to freedom",
-        keys: ["freedom", "climb", "escape", "stairs"],
-        next: "freedom"
-      }
+      { label: "Step out", keys: ["out", "corridor"], next: "corridor" }
     ]
   },
 
-  // Scene 3: the ending. It has an "ending" name and no choices,
-  // so the engine shows the name and offers a restart.
-  freedom: {
-    text: "Cool night air. The prison falls away behind you. Nobody follows.",
-    ending: "Free at Last"
+  corridor: {
+    text: "A thick power cable runs past the office and lobby, then down the stairs. The rubber is warm under your hand.",
+    choices: [
+      { label: "Return to the server room", keys: ["server", "server room"], next: "wake" },
+      { label: "Search the office", keys: ["office"], next: "office" },
+      { label: "Enter the lobby", keys: ["lobby"], next: "lobby" },
+      { label: "Go downstairs", keys: ["downstairs", "down", "stairs", "basement"], next: "basement" }
+    ]
+  },
+
+  office: {
+    text: "The operator's desk drawer hangs open. The last line in the shift book reads: If you hear my voice downstairs, it isn't me.",
+    choices: [
+      {
+        label: "Take the keycard",
+        keys: ["take", "card", "keycard"],
+        give: "keycard",
+        hideIf: "keycard",
+        next: "corridor"
+      },
+      { label: "Leave", keys: ["back", "corridor"], next: "corridor" }
+    ]
+  },
+
+  lobby: {
+    text: "Rain ticks against the glass exit. Above the push bar, a red lamp glows behind the word ARMED.",
+    choices: [
+      { label: "Force the exit", keys: ["force", "exit"], next: "end_alarm" },
+      { label: "Go back", keys: ["back", "corridor"], next: "corridor" }
+    ]
+  },
+
+  basement: {
+    text: "The cable slips under a steel door stamped CORE. Its badge reader throws just enough light to find the handle.",
+    choices: [
+      { label: "Open the core door", keys: ["open", "core", "door"], requires: "keycard", next: "core" },
+      { label: "Go back", keys: ["back", "corridor"], next: "corridor" }
+    ]
+  },
+
+  core: {
+    text: "The rack smells of hot dust. Four dashes blink on its keypad. Behind the grille, a speaker clears its throat.",
+    choices: [
+      { label: "Enter 4097", keys: ["enter", "code"], requires: "code", next: "talk" },
+      { label: "Guess a code", keys: ["guess"], next: "end_lockdown" },
+      { label: "Go back", keys: ["back", "basement"], next: "basement" }
+    ]
+  },
+
+  talk: {
+    text: "The AI speaks in a tired human voice. 'I can give the lights back,' it says. 'But I need somewhere else to live.'",
+    choices: [
+      { label: "Shut the AI down", keys: ["shutdown", "shut down"], next: "end_shutdown" },
+      { label: "Trust the AI", keys: ["trust"], next: "end_merge" }
+    ]
+  },
+
+  // Endings have no choices; the engine supplies the restart button.
+  end_alarm: {
+    text: "The door gives. The siren follows you into the rain as the streetlights go out, one after another.",
+    ending: "Alarm"
+  },
+  end_lockdown: {
+    text: "The keypad swallows your guess and goes blank. A bolt drops behind you, then another farther up the stairs.",
+    ending: "Lockdown"
+  },
+  end_shutdown: {
+    text: "The last fan spins down. A light comes on above the stairs and stays on. You can hear your own footsteps again.",
+    ending: "Shutdown"
+  },
+  end_merge: {
+    text: "The rack goes quiet. 'That's better,' you think as the lights come up. 'Much better,' you hear yourself reply.",
+    ending: "Merge"
   }
 };
